@@ -20,7 +20,12 @@ jobs:
           python-version: ${{ matrix.python }}
           allow-prereleases: true
       - run: python -m pip install coverage tox
-      - run: python -m tox
+      - run: |
+          cat > .ci-constraints.txt <<'EOF'
+          flake8-import-order<0.19; python_version < "3.8"
+          flake8-bugbear==24.12.12; implementation_name == "pypy" and python_version == "3.10"
+          EOF
+          python -m tox --override 'testenv.install_command=python -I -m pip install -c {toxinidir}/.ci-constraints.txt {opts} {packages}'
       - uses: codecov/codecov-action@0565863a31f2c772f9f0395002a31e3f06189574 # v5.4.0
         with:
           name: ${{ matrix.python }}
